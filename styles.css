@@ -1,0 +1,401 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #0a1929 0%, #1e3a8a 50%, #3b82f6 100%);
+    min-height: 100vh;
+    color: white;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 3rem;
+    font-weight: 700;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #d4af37;
+    font-size: 1.1rem;
+    font-weight: 300;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+.game-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(30, 58, 138, 0.9);
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+    border: 2px solid #d4af37;
+}
+
+.board-size-control, .region-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.board-size-control label {
+    font-weight: 600;
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+.board-size-control select {
+    padding: 8px 12px;
+    border: 2px solid #d4af37;
+    border-radius: 8px;
+    font-size: 1rem;
+    background: rgba(30, 58, 138, 0.8);
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.board-size-control select:focus {
+    outline: none;
+    border-color: #fbbf24;
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+}
+
+.game-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #d4af37 0%, #fbbf24 100%);
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #92400e 0%, #b45309 100%);
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+.btn-secondary:hover {
+    background: linear-gradient(135deg, #b45309 0%, #d97706 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(180, 83, 9, 0.4);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+.btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(5, 150, 105, 0.4);
+}
+
+.game-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(30, 58, 138, 0.9);
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    flex-wrap: wrap;
+    gap: 15px;
+    border: 2px solid #d4af37;
+}
+
+.stats {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #d4af37;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+.status {
+    font-weight: 500;
+    color: #d4af37;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+.game-board-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+.game-board {
+    display: grid;
+    gap: 2px;
+    background: rgba(30, 58, 138, 0.9);
+    padding: 15px;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    border: 3px solid #d4af37;
+}
+
+.cell {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 5px;
+    position: relative;
+}
+
+.cell.light {
+    background: #ffffff;
+}
+
+.cell.dark {
+    background: #3b82f6;
+}
+
+.cell:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.cell.queen {
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4), 0 0 20px rgba(220, 38, 38, 0.3);
+    cursor: grab;
+    transition: all 0.3s ease;
+    border: 2px solid #d4af37;
+    position: relative;
+}
+
+.cell.queen::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, #d4af37, transparent, #d4af37);
+    border-radius: inherit;
+    z-index: -1;
+    opacity: 0.3;
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+.cell.queen:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(220, 38, 38, 0.6), 0 0 30px rgba(212, 175, 55, 0.4);
+}
+
+.cell.queen:active {
+    cursor: grabbing;
+    transform: scale(0.95);
+}
+
+.cell.drag-over {
+    background: linear-gradient(135deg, #00cc66 0%, #0099cc 100%);
+    transform: scale(1.1);
+    box-shadow: 0 8px 25px rgba(0, 204, 102, 0.5);
+}
+
+.cell.invalid {
+    background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+    color: white;
+    animation: shake 0.5s ease-in-out;
+}
+
+.cell.valid {
+    background: linear-gradient(135deg, #00cc66 0%, #0099cc 100%);
+    color: white;
+}
+
+.cell.threatened {
+    background: linear-gradient(135deg, #ff6600 0%, #cc3300 100%);
+    color: white;
+}
+
+.cell.blocked {
+    background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+    color: white;
+    position: relative;
+}
+
+.cell.blocked::after {
+    content: "❌";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.5rem;
+    z-index: 2;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+@keyframes glow {
+    0% { opacity: 0.3; }
+    100% { opacity: 0.6; }
+}
+
+.game-rules {
+    background: rgba(30, 58, 138, 0.9);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    margin-top: 20px;
+    border: 2px solid #d4af37;
+}
+
+.game-rules h3 {
+    color: #d4af37;
+    margin-bottom: 20px;
+    font-size: 1.5rem;
+    text-align: center;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+.rules-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.rule-section {
+    background: rgba(255,255,255,0.1);
+    padding: 15px;
+    border-radius: 10px;
+    border-left: 4px solid #d4af37;
+    backdrop-filter: blur(10px);
+}
+
+.rule-section h4 {
+    color: #d4af37;
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+.rule-section p {
+    color: white;
+    line-height: 1.5;
+    margin-bottom: 10px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+.rule-section ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.rule-section li {
+    padding: 5px 0;
+    padding-left: 20px;
+    position: relative;
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+.rule-section li:before {
+    content: "♕";
+    position: absolute;
+    left: 0;
+    color: #d4af37;
+    font-size: 1rem;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container {
+        padding: 15px;
+    }
+    
+    header h1 {
+        font-size: 2rem;
+    }
+    
+    .game-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .game-buttons {
+        justify-content: center;
+    }
+    
+    .game-info {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+    
+    .cell {
+        width: 45px;
+        height: 45px;
+        font-size: 1.5rem;
+    }
+    
+    .cell.blocked::after {
+        font-size: 1.2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .cell {
+        width: 35px;
+        height: 35px;
+        font-size: 1.2rem;
+    }
+    
+    .btn {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+    }
+} 

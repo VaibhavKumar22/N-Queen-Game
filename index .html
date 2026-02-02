@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N-Queens Game</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>♕ N-Queens Game</h1>
+            <p class="subtitle">Place queens so that no two queens threaten each other</p>
+        </header>
+
+        <div class="game-controls">
+            <div class="board-size-control">
+                <label for="boardSize">Board Size:</label>
+                <select id="boardSize">
+                    <option value="4">4×4</option>
+                    <option value="5">5×5</option>
+                    <option value="6">6×6</option>
+                    <option value="7">7×7</option>
+                    <option value="8" selected>8×8</option>
+                    <option value="9">9×9</option>
+                    <option value="10">10×10</option>
+                </select>
+            </div>
+
+            <div class="game-buttons">
+                <button id="newGame" class="btn btn-primary">New Game</button>
+                <button id="reset" class="btn btn-secondary">Reset</button>
+                <button id="solve" class="btn btn-success">Solve</button>
+            </div>
+        </div>
+
+        <div class="game-info">
+            <div class="stats">
+                <span id="queensPlaced">Queens: 0</span>
+                <span id="maxQueens">/ 8</span>
+            </div>
+            <div class="status" id="status">Place queens on the board</div>
+        </div>
+
+        <div class="game-board-container">
+            <div id="gameBoard" class="game-board"></div>
+        </div>
+
+        <div class="game-rules">
+            <h3>♕ Game Rules:</h3>
+            <div class="rules-content">
+                <div class="rule-section">
+                    <h4>Objective:</h4>
+                    <p>Place N queens on an N×N chessboard so that no two queens threaten each other.</p>
+                </div>
+                <div class="rule-section">
+                    <h4>Queen Movement:</h4>
+                    <p>Queens can move any number of squares horizontally, vertically, or diagonally.</p>
+                </div>
+                <div class="rule-section">
+                    <h4>Winning Condition:</h4>
+                    <p>Successfully place all N queens on the board without any conflicts.</p>
+                </div>
+                <div class="rule-section">
+                    <h4>How to Play:</h4>
+                    <ul>
+                        <li>Click on any square to place a queen</li>
+                        <li>Click on a queen to remove it</li>
+                        <li>Drag and drop queens to move them to new positions</li>
+                        <li>Invalid placements will show all threatened positions</li>
+                        <li>Use "Solve" to see the computer's solution</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html> 
