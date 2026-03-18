@@ -5,6 +5,9 @@ class NQueensGame {
         this.board = [];
         this.queens = [];
         this.gameWon = false;
+        this.audioContext = null;
+        this.suggestionCount = 0;
+        this.suggestionLimit = 0;
 
         // Initialize the game
         this.initializeGame();
@@ -17,9 +20,12 @@ class NQueensGame {
         this.board = Array(this.boardSize).fill().map(() => Array(this.boardSize).fill(0));
         this.queens = [];
         this.gameWon = false;
+        this.suggestionCount = 0;
+        this.suggestionLimit = Math.floor(this.boardSize / 2);
 
         this.createBoard();
         this.updateDisplay();
+        this.updateSuggestionButton();
     }
 
     // Create HTML board structure
@@ -65,6 +71,8 @@ class NQueensGame {
                 this.gameWon = true;
                 this.updateStatus('🎉 Congratulations! You solved the puzzle!');
                 this.showWinAnimation();
+                this.playWinSound();
+                this.updateSuggestionButton();
             }
         } else {
             this.showInvalidPlacementWithThreats(row, col);
@@ -125,6 +133,7 @@ class NQueensGame {
         const cell = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
         cell.classList.add('invalid');
         cell.innerHTML = '❌';
+        this.playWrongMoveSound();
 
         this.showThreatenedPositions(row, col);
 
@@ -211,6 +220,8 @@ class NQueensGame {
                 this.gameWon = true;
                 this.updateStatus('🎉 Congratulations! You solved the puzzle!');
                 this.showWinAnimation();
+                this.playWinSound();
+                this.updateSuggestionButton();
             }
         } else {
             this.showInvalidPlacementWithThreats(targetRow, targetCol);
@@ -234,6 +245,15 @@ class NQueensGame {
         document.getElementById('status').textContent = message;
     }
 
+    updateSuggestionButton() {
+        const suggestButton = document.getElementById('suggestMove');
+        if (!suggestButton) return;
+
+        const remaining = Math.max(this.suggestionLimit - this.suggestionCount, 0);
+        suggestButton.textContent = `Next Move Suggestion (${remaining})`;
+        suggestButton.disabled = this.gameWon || remaining <= 0;
+    }
+
     showWinAnimation() {
         document.querySelectorAll('.cell.queen').forEach((cell, i) => {
             setTimeout(() => {
@@ -242,10 +262,142 @@ class NQueensGame {
         });
     }
 
+    // --- Audio ---
+    getAudioContext() {
+        if (!this.audioContext) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return null;
+            this.audioContext = new AudioContextClass();
+        }
+
+        // Browsers can suspend audio contexts until user gesture happens.
+        if (this.audioContext.state === 'suspended') {
+            this.audioContext.resume().catch(() => {});
+        }
+
+        return this.audioContext;
+    }
+
+    playTone(frequency, startOffset, duration, type = 'sine', volume = 0.08) {
+        const context = this.getAudioContext();
+        if (!context) return;
+
+        const oscillator = context.createOscillator();
+        const gainNode = context.createGain();
+        const startTime = context.currentTime + startOffset;
+        const endTime = startTime + duration;
+
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(frequency, startTime);
+        gainNode.gain.setValueAtTime(0.0001, startTime);
+        gainNode.gain.linearRampToValueAtTime(volume, startTime + 0.02);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(context.destination);
+
+        oscillator.start(startTime);
+        oscillator.stop(endTime);
+    }
+
+    playWrongMoveSound() {
+        // Short descending "error" sound.
+        this.playTone(260, 0, 0.12, 'square', 0.07);
+        this.playTone(180, 0.1, 0.14, 'square', 0.07);
+    }
+
+    playWinSound() {
+        // Quick celebratory arpeggio.
+        this.playTone(523.25, 0.00, 0.16, 'triangle', 0.08); // C5
+        this.playTone(659.25, 0.12, 0.16, 'triangle', 0.08); // E5
+        this.playTone(783.99, 0.24, 0.18, 'triangle', 0.08); // G5
+        this.playTone(1046.5, 0.38, 0.26, 'triangle', 0.09); // C6
+    }
+
     // Reset the board
     reset() {
         this.initializeGame();
         this.updateStatus('Game reset. Place queens on the board');
+    }
+
+    // Suggest one valid next move from a solvable continuation
+    suggestNextMove() {
+        if (this.gameWon) return;
+
+        if (this.suggestionCount >= this.suggestionLimit) {
+            this.updateStatus(`No suggestions left. Limit is ${this.suggestionLimit} for this game.`);
+            this.updateSuggestionButton();
+            return;
+        }
+
+        const move = this.findSuggestedMove();
+        if (!move) {
+            this.updateStatus('No valid suggestion found from the current queen positions.');
+            return;
+        }
+
+        this.placeQueen(move.row, move.col);
+        this.suggestionCount += 1;
+        this.updateSuggestionButton();
+        this.updateStatus(`Suggestion used: placed queen at (${move.row + 1}, ${move.col + 1})`);
+
+        if (this.queens.length === this.boardSize) {
+            this.gameWon = true;
+            this.updateStatus('🎉 Congratulations! You solved the puzzle!');
+            this.showWinAnimation();
+            this.playWinSound();
+            this.updateSuggestionButton();
+        }
+    }
+
+    // Find one next queen placement that still allows a full solution
+    findSuggestedMove() {
+        const n = this.boardSize;
+        const colsByRow = Array(n).fill(-1);
+
+        for (const queen of this.queens) {
+            if (colsByRow[queen.row] !== -1 && colsByRow[queen.row] !== queen.col) return null;
+            colsByRow[queen.row] = queen.col;
+        }
+
+        const canPlace = (row, col) => {
+            for (let r = 0; r < n; r++) {
+                if (r === row || colsByRow[r] === -1) continue;
+                const placedCol = colsByRow[r];
+                if (placedCol === col) return false;
+                if (Math.abs(row - r) === Math.abs(col - placedCol)) return false;
+            }
+            return true;
+        };
+
+        const solveFromRow = (row) => {
+            if (row >= n) return true;
+
+            // Keep pre-placed queens fixed.
+            if (colsByRow[row] !== -1) {
+                if (!canPlace(row, colsByRow[row])) return false;
+                return solveFromRow(row + 1);
+            }
+
+            for (let col = 0; col < n; col++) {
+                if (!canPlace(row, col)) continue;
+                colsByRow[row] = col;
+                if (solveFromRow(row + 1)) return true;
+                colsByRow[row] = -1;
+            }
+            return false;
+        };
+
+        if (!solveFromRow(0)) return null;
+
+        const occupiedRows = new Set(this.queens.map(q => q.row));
+        for (let row = 0; row < n; row++) {
+            if (!occupiedRows.has(row) && colsByRow[row] !== -1 && this.board[row][colsByRow[row]] === 0) {
+                return { row, col: colsByRow[row] };
+            }
+        }
+
+        return null;
     }
 
     // Solve the board automatically
@@ -262,6 +414,8 @@ class NQueensGame {
             setTimeout(() => {
                 this.gameWon = true;
                 this.updateStatus('🎉 Solution found!');
+                this.playWinSound();
+                this.updateSuggestionButton();
             }, solution.length * 200 + 500);
         } else {
             this.updateStatus('No solution found for this board size.');
@@ -324,6 +478,7 @@ class NQueensGame {
 
         document.getElementById('reset').addEventListener('click', () => this.reset());
         document.getElementById('solve').addEventListener('click', () => this.solve());
+        document.getElementById('suggestMove').addEventListener('click', () => this.suggestNextMove());
         document.getElementById('boardSize').addEventListener('change', () => {
             this.boardSize = parseInt(document.getElementById('boardSize').value);
             this.initializeGame();
